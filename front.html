@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillHub - Opportunity Matcher</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1b2a3a;--mute:#66758a;--line:#e1e7ef;--brand:#0e7c86;--brand2:#1f3a5f;
+--red:#d64545;--orange:#e08a1e;--green:#2e9d5b;--grey:#8a95a3;--chip:#e6f2f3}
+@media (prefers-color-scheme:dark){:root{--bg:#10161d;--card:#18212b;--ink:#e8eef5;--mute:#93a1b3;--line:#273341;--chip:#16393d}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--brand2),var(--brand));color:#fff;padding:22px 16px}
+header h1{margin:0;font-size:1.5rem}header p{margin:4px 0 0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+main{display:grid;grid-template-columns:340px 1fr;gap:18px;padding:18px 0 40px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{margin:0 0 10px;font-size:1.05rem}
+label{display:block;font-size:.8rem;color:var(--mute);margin:10px 0 4px}
+textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:110px;resize:vertical}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 14px}
+.primary{background:var(--brand);color:#fff;width:100%;margin-top:12px;font-weight:600}
+.primary:disabled{opacity:.6}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--chip);color:var(--brand);padding:3px 9px;border-radius:99px;font-size:.78rem;display:inline-flex;gap:5px;align-items:center}
+.chip button{background:none;padding:0;color:inherit;font-size:.9rem;line-height:1}
+.chip.ok{background:#dff3e7;color:#1d7a45}.chip.miss{background:#fbe4e4;color:#b33636}
+@media(prefers-color-scheme:dark){.chip.ok{background:#1b3a2a;color:#7fd8a3}.chip.miss{background:#3d2023;color:#f09a9a}}
+.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tabs button{background:var(--card);border:1px solid var(--line);color:var(--ink);margin-right:6px}
+.tabs button.on{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+.opp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.opp-top{display:flex;justify-content:space-between;gap:12px}
+.opp h3{margin:0;font-size:1.02rem}.org{color:var(--mute);font-size:.85rem}
+.tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:6px;background:var(--line);color:var(--mute);margin-right:6px}
+.score{text-align:center;min-width:62px}
+.score b{font-size:1.4rem;color:var(--brand)}.score small{display:block;color:var(--mute);font-size:.7rem}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--brand)}
+.badge{font-size:.78rem;padding:3px 9px;border-radius:99px;color:#fff;font-weight:600}
+.red{background:var(--red)}.orange{background:var(--orange)}.green{background:var(--green)}.expired{background:var(--grey)}
+details{margin-top:8px;background:var(--bg);border-radius:8px;padding:8px 12px;border:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:.88rem}
+.why p{margin:8px 0;font-size:.88rem;line-height:1.45}
+.ev{border-left:3px solid var(--brand);padding-left:8px;color:var(--mute);font-style:italic}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.insight{margin-top:14px}.insight h2{font-size:1rem}
+.gap{display:flex;justify-content:space-between;font-size:.85rem;margin:4px 0}
+.note{font-size:.75rem;color:var(--mute);margin-top:8px}
+.warn{color:var(--orange);font-size:.8rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>SkillHub</h1>
+  <p>Match your skills with internships, events and scholarships. See why, and never miss a deadline.</p>
+</div></header>
+
+<div class="wrap"><main>
+<!-- LEFT: profile -->
+<section>
+ <div class="panel">
+  <h2>1. Your profile</h2>
+  <label for="file">Upload resume (PDF or .txt)</label>
+  <input id="file" type="file" accept=".pdf,.txt">
+  <label for="text">...or paste resume / about-you text</label>
+  <textarea id="text" placeholder="e.g. Built a chatbot using Python and NLP. Designed a mobile app in Figma. Member of coding club."></textarea>
+  <div class="row">
+   <div style="flex:1"><label for="year">Year</label>
+    <select id="year"><option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option></select></div>
+   <div style="flex:1"><label for="branch">Branch</label>
+    <select id="branch"><option>CSE</option><option>IT</option><option>AI</option><option>ECE</option><option>Mech</option><option>Commerce</option><option>Design</option></select></div>
+  </div>
+  <label for="skillIn">Skills (press Enter to add)</label>
+  <input id="skillIn" type="text" list="skillList" placeholder="python, figma, sql ...">
+  <datalist id="skillList"></datalist>
+  <div class="chips" id="skillChips"></div>
+  <button class="primary" id="go">Find matches</button>
+  <div class="note" id="modeNote"></div>
+  <div class="row" style="margin-top:10px">
+   <button class="ghost" data-demo="cs">Demo: CS student</button>
+   <button class="ghost" data-demo="design">Demo: Design student</button>
+  </div>
+ </div>
+ <div class="panel insight" id="insights" hidden>
+  <h2>Skill gap insights</h2>
+  <div id="gapList"></div>
+  <div class="note">Skills most often missing across your top matches.</div>
+ </div>
+</section>
+
+<!-- RIGHT: results -->
+<section>
+ <div class="toolbar">
+  <div class="tabs" id="tabs">
+   <button class="on" data-t="all">All</button><button data-t="internship">Internships</button>
+   <button data-t="event">Events</button><button data-t="scholarship">Scholarships</button>
+  </div>
+  <div class="row">
+   <select id="sort" style="width:auto"><option value="score">Sort: Best match</option><option value="deadline">Sort: Nearest deadline</option></select>
+   <button class="ghost" id="ics">Export deadlines (.ics)</button>
+  </div>
+ </div>
+ <div id="results"><div class="empty">Add your skills or resume, then click <b>Find matches</b>.</div></div>
+</section>
+</main></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+/* ================= CONFIG ================= */
+// Set to your FastAPI URL to use real embeddings, e.g. "http://localhost:8000".
+// Leave "" to use the built-in demo matcher (works offline, no backend).
+const API_URL = "http://localhost:8000";
+/* Expected API: POST {API_URL}/match
+   body:  {skills:[..], text:"..", year:2, branch:"CSE"}
+   reply: [{id,type,title,organization,description,required_skills,deadline,location,link,
+            score(0-100), matched:[..], missing:[..], evidence:"..", reason:"..", eligible:true}] */
+
+/* ================= SAMPLE DATA ================= */
+const addDays = n => { const d = new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const OPPS = [
+ {id:"INT-001",type:"internship",title:"Machine Learning Intern",organization:"Sample Tech Labs",description:"Work on NLP models, data cleaning and model evaluation for a chatbot product.",required_skills:["python","machine learning","pandas","nlp"],min_year:2,branches:["CSE","IT","AI"],deadline:addDays(12),location:"Remote"},
+ {id:"INT-002",type:"internship",title:"Frontend Developer Intern",organization:"Sample Web Studio",description:"Build responsive web interfaces and dashboards with modern JavaScript frameworks.",required_skills:["javascript","react","html","css"],min_year:1,branches:["CSE","IT","AI","ECE"],deadline:addDays(2),location:"Bengaluru"},
+ {id:"INT-003",type:"internship",title:"UI/UX Design Intern",organization:"Sample Design Co",description:"Design mobile app screens, prototypes and user flows; run small usability tests.",required_skills:["figma","ui design","user research","prototyping"],min_year:1,branches:["Design","CSE","IT"],deadline:addDays(20),location:"Remote"},
+ {id:"INT-004",type:"internship",title:"Data Analyst Intern",organization:"Sample Analytics",description:"Analyse business data with SQL and Excel, build charts and weekly reports.",required_skills:["sql","excel","data analysis","python"],min_year:2,branches:["CSE","IT","AI","Commerce"],deadline:addDays(30),location:"Hyderabad"},
+ {id:"INT-005",type:"internship",title:"Backend Engineering Intern",organization:"Sample Cloud Inc",description:"Develop REST APIs and database services using Python and FastAPI.",required_skills:["python","fastapi","sql","git"],min_year:2,branches:["CSE","IT"],deadline:addDays(8),location:"Pune"},
+ {id:"INT-006",type:"internship",title:"Finance Research Intern",organization:"Sample Capital",description:"Support equity research with financial modelling, Excel and market reports.",required_skills:["excel","finance","communication","data analysis"],min_year:2,branches:["Commerce"],deadline:addDays(25),location:"Mumbai"},
+ {id:"INT-007",type:"internship",title:"Embedded Systems Intern",organization:"Sample Robotics",description:"Program microcontrollers and sensors for small robotics projects.",required_skills:["c","embedded","arduino","electronics"],min_year:2,branches:["ECE","Mech","CSE"],deadline:addDays(-3),location:"Chennai"},
+ {id:"EVT-001",type:"event",title:"National AI Hackathon",organization:"Sample Univ Club",description:"36-hour hackathon on applied AI. Teams build and demo a working prototype.",required_skills:["python","machine learning","teamwork","git"],min_year:1,branches:["CSE","IT","AI","ECE"],deadline:addDays(5),location:"Online"},
+ {id:"EVT-002",type:"event",title:"Design Sprint Workshop",organization:"Sample Design Co",description:"Two-day workshop on rapid prototyping and user research for beginners.",required_skills:["figma","prototyping","user research"],min_year:1,branches:["Design","CSE","IT","Commerce"],deadline:addDays(15),location:"Delhi"},
+ {id:"EVT-003",type:"event",title:"Web Dev Bootcamp",organization:"Sample Coding Club",description:"Weekend bootcamp on HTML, CSS, JavaScript and React with a mini project.",required_skills:["html","css","javascript","react"],min_year:1,branches:["CSE","IT","AI","ECE","Mech"],deadline:addDays(10),location:"Online"},
+ {id:"EVT-004",type:"event",title:"Startup Pitch Competition",organization:"Sample E-Cell",description:"Pitch your startup idea to investors. Needs business thinking and presentation skills.",required_skills:["communication","leadership","finance","presentation"],min_year:1,branches:["Commerce","CSE","IT","Design","Mech","ECE","AI"],deadline:addDays(40),location:"Kolkata"},
+ {id:"SCH-001",type:"scholarship",title:"Women in Tech Scholarship",organization:"Sample Foundation",description:"Financial support for students pursuing computing degrees with strong projects.",required_skills:["python","projects","leadership"],min_year:1,branches:["CSE","IT","AI","ECE"],deadline:addDays(18),location:"India"},
+ {id:"SCH-002",type:"scholarship",title:"Merit Scholarship for Engineering",organization:"Sample Trust",description:"Merit-based scholarship for engineering students with strong academics and community work.",required_skills:["academics","leadership","teamwork"],min_year:1,branches:["CSE","IT","AI","ECE","Mech"],deadline:addDays(3),location:"India"},
+ {id:"SCH-003",type:"scholarship",title:"Creative Design Grant",organization:"Sample Arts Council",description:"Grant for design students with a portfolio showing UI, graphics or product design.",required_skills:["figma","ui design","portfolio","creativity"],min_year:1,branches:["Design","CSE","IT"],deadline:addDays(35),location:"India"},
+ {id:"SCH-004",type:"scholarship",title:"Commerce Excellence Award",organization:"Sample Finance Board",description:"Award for commerce students excelling in finance, accounting and analytics.",required_skills:["finance","excel","accounting","data analysis"],min_year:1,branches:["Commerce"],deadline:addDays(22),location:"India"}
+];
+
+const SKILLS = ["python","java","c","c++","javascript","typescript","html","css","react","node","sql","mongodb","git","fastapi","flask","django",
+ "machine learning","deep learning","nlp","pandas","numpy","data analysis","excel","power bi","tableau","figma","ui design","ux","user research","prototyping",
+ "portfolio","creativity","arduino","embedded","electronics","robotics","finance","accounting","communication","leadership","teamwork","presentation","projects","academics","android","flutter","docker","linux"];
+const SYN = {"chatbot":"nlp","language":"nlp","ml":"machine learning","ai":"machine learning","website":"web","web":"html","app":"ui design","design":"ui design","analytics":"data analysis","statistics":"data analysis","club":"teamwork","team":"teamwork","captain":"leadership","president":"leadership","lead":"leadership"};
+
+/* ================= STATE ================= */
+let skills = [], results = [], filter = "all";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ================= PROFILE INPUT ================= */
+$("skillList").innerHTML = SKILLS.map(s=>`<option value="${s}">`).join("");
+$("modeNote").textContent = API_URL ? "Mode: backend embeddings" : "Mode: offline demo matcher (set API_URL for real embeddings)";
+
+function renderSkills(){
+  $("skillChips").innerHTML = skills.map((s,i)=>`<span class="chip">${esc(s)}<button data-i="${i}" aria-label="remove ${esc(s)}">&times;</button></span>`).join("");
+}
+function addSkill(s){ s=s.trim().toLowerCase(); if(s && !skills.includes(s)){skills.push(s);renderSkills();} }
+$("skillIn").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===","){e.preventDefault();e.target.value.split(",").forEach(addSkill);e.target.value="";}});
+$("skillIn").addEventListener("change",e=>{ if(SKILLS.includes(e.target.value)){addSkill(e.target.value);e.target.value="";}});
+$("skillChips").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b){skills.splice(+b.dataset.i,1);renderSkills();}});
+
+function extractSkills(text){
+  const t=" "+text.toLowerCase().replace(/[^a-z0-9+#. ]/g," ")+" ";
+  const found=new Set();
+  SKILLS.forEach(s=>{ if(t.includes(" "+s+" ")) found.add(s); });
+  Object.entries(SYN).forEach(([k,v])=>{ if(t.includes(" "+k+" ")) found.add(v); });
+  return [...found];
+}
+$("text").addEventListener("input",()=>{ extractSkills($("text").value).forEach(addSkill); });
+
+$("file").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    let txt="";
+    if(f.name.toLowerCase().endsWith(".pdf")){
+      if(!window.pdfjsLib) throw new Error("PDF reader not loaded (offline?). Paste the text instead.");
+      pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+      for(let i=1;i<=pdf.numPages;i++){ const c=await (await pdf.getPage(i)).getTextContent(); txt+=c.items.map(x=>x.str).join(" ")+"\n"; }
+    } else txt=await f.text();
+    if(!txt.trim()) throw new Error("No text found. This may be a scanned PDF, so paste the text or add skills manually.");
+    $("text").value=txt; extractSkills(txt).forEach(addSkill);
+  }catch(err){ alert(err.message); }
+});
+
+const DEMOS={
+ cs:{year:2,branch:"CSE",text:"Built a customer support chatbot using Python and NLP. Created a pandas data analysis project on sales data. Member of the coding club and hackathon team.",skills:["python","nlp","pandas","git","teamwork"]},
+ design:{year:2,branch:"Design",text:"Designed a mobile app in Figma with user research and prototyping. Built a portfolio of UI design work. Creative and strong communication.",skills:["figma","ui design","user research","prototyping","portfolio","communication"]}
+};
+document.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{
+  const d=DEMOS[b.dataset.demo]; $("text").value=d.text; $("year").value=d.year; $("branch").value=d.branch;
+  skills=[...d.skills]; renderSkills(); run();
+});
+
+/* ================= DEMO MATCHER (client-side stand-in for embeddings) ================= */
+const STOP=new Set("a an and the of to in for with on at by is are be as or it this that your you from we our".split(" "));
+const tok=s=>s.toLowerCase().replace(/[^a-z0-9+# ]/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)).map(w=>SYN[w]?SYN[w]:w).join(" ").split(/\s+/);
+function vec(words){ const m={}; words.forEach(w=>m[w]=(m[w]||0)+1); return m; }
+function cosine(a,b){ let d=0,na=0,nb=0; for(const k in a){na+=a[k]*a[k]; if(b[k]) d+=a[k]*b[k];} for(const k in b) nb+=b[k]*b[k]; return na&&nb? d/Math.sqrt(na*nb):0; }
+
+function demoMatch(profile){
+  const lines=profile.text.split(/[.\n]+/).map(s=>s.trim()).filter(s=>s.length>8);
+  const pv=vec(tok(profile.skills.join(" ")+" "+profile.text));
+  return OPPS.map(o=>{
+    const req=o.required_skills, have=new Set(profile.skills);
+    const matched=req.filter(s=>have.has(s)), missing=req.filter(s=>!have.has(s));
+    const ov=matched.length/Math.max(req.length,1);
+    const ov_text=vec(tok(o.title+" "+o.description+" "+req.join(" ")));
+    const sem=Math.min(1,cosine(pv,ov_text)*2.5);
+    const eligible=profile.year>=o.min_year && o.branches.includes(profile.branch);
+    let score=(0.55*sem+0.45*ov)*100; if(!eligible) score*=0.6;
+    let best="",bs=0; lines.forEach(l=>{const c=cosine(vec(tok(l)),ov_text); if(c>bs){bs=c;best=l;}});
+    return {...o,score:Math.round(score*10)/10,matched,missing,eligible,evidence:bs>0.1?best:"",
+      reason:makeReason(o,matched,missing,best,bs,eligible)};
+  });
+}
+function makeReason(o,matched,missing,best,bs,eligible){
+  let r = matched.length ? `You already have ${matched.slice(0,3).join(", ")} which this ${o.type} asks for.` : `No direct skill overlap yet, but your background may still be relevant.`;
+  if(bs>0.1) r+=` Your experience "${best.slice(0,90)}" is closely related.`;
+  r+= missing.length ? ` To strengthen your fit, learn: ${missing.slice(0,2).join(", ")}.` : ` You meet all listed skills.`;
+  if(!eligible) r+=` Note: eligibility is for year ${o.min_year}+ in ${o.branches.join("/")}.`;
+  return r;
+}
+
+/* ================= RUN ================= */
+async function run(){
+  const profile={skills:[...skills],text:$("text").value,year:+$("year").value,branch:$("branch").value};
+  if(!profile.skills.length && !profile.text.trim()){ $("results").innerHTML='<div class="empty">Please add at least one skill or some resume text.</div>'; return; }
+  $("go").disabled=true; $("go").textContent="Matching...";
+  try{
+    if(API_URL){
+      try{
+        const r=await fetch(API_URL+"/match",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(profile)});
+        if(!r.ok) throw new Error(r.status); results=await r.json();
+      }catch(e){ console.warn("API failed, using demo matcher",e); $("modeNote").innerHTML='<span class="warn">Backend unreachable: using demo matcher.</span>'; results=demoMatch(profile); }
+    } else results=demoMatch(profile);
+    render();
+  } finally { $("go").disabled=false; $("go").textContent="Find matches"; }
+}
+$("go").onclick=run;
+
+/* ================= DEADLINES ================= */
+const daysLeft=d=>Math.round((new Date(d+"T00:00:00")-new Date(new Date().toDateString()))/864e5);
+const urg=n=>n<0?"expired":n<=3?"red":n<=14?"orange":"green";
+const dlText=n=>n<0?"Expired":n===0?"Due today":n===1?"1 day left":n+" days left";
+
+/* ================= RENDER ================= */
+function render(){
+  let list=results.filter(o=>filter==="all"||o.type===filter);
+  const open=list.filter(o=>daysLeft(o.deadline)>=0), closed=list.filter(o=>daysLeft(o.deadline)<0);
+  const key=$("sort").value;
+  const sorter=key==="deadline"?(a,b)=>daysLeft(a.deadline)-daysLeft(b.deadline):(a,b)=>b.score-a.score;
+  open.sort(sorter); list=[...open,...closed];
+  if(!list.length){ $("results").innerHTML='<div class="empty">No opportunities in this category.</div>'; return; }
+  $("results").innerHTML=list.map(o=>{
+    const n=daysLeft(o.deadline), u=urg(n);
+    return `<article class="opp" style="${n<0?'opacity:.6':''}">
+     <div class="opp-top">
+      <div><span class="tag">${esc(o.type)}</span>${o.eligible===false?'<span class="tag" style="background:#fbe4e4;color:#b33636">check eligibility</span>':''}
+       <h3>${esc(o.title)}</h3><div class="org">${esc(o.organization)} &bull; ${esc(o.location||"")}</div></div>
+      <div class="score"><b>${Math.round(o.score)}%</b><small>match</small></div>
+     </div>
+     <div class="bar"><i style="width:${Math.min(100,o.score)}%"></i></div>
+     <div class="row" style="justify-content:space-between">
+      <span class="badge ${u}">${dlText(n)}</span>
+      <span class="org">Deadline: ${esc(o.deadline)}</span>
+      ${o.link?`<a href="${esc(o.link)}" target="_blank" rel="noopener">Apply</a>`:""}
+     </div>
+     <p style="font-size:.88rem;margin:10px 0 0">${esc(o.description)}</p>
+     <details class="why"><summary>Why this match?</summary>
+      <div class="chips">${(o.matched||[]).map(s=>`<span class="chip ok">&#10003; ${esc(s)}</span>`).join("")}${(o.missing||[]).map(s=>`<span class="chip miss">+ learn ${esc(s)}</span>`).join("")}</div>
+      <p>${esc(o.reason||"")}</p>
+      ${o.evidence?`<p class="ev">Closest part of your profile: "${esc(o.evidence)}"</p>`:""}
+     </details></article>`;
+  }).join("");
+  renderInsights();
+}
+function renderInsights(){
+  const top=[...results].filter(o=>daysLeft(o.deadline)>=0).sort((a,b)=>b.score-a.score).slice(0,5), c={};
+  top.forEach(o=>(o.missing||[]).forEach(s=>c[s]=(c[s]||0)+1));
+  const rows=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  $("insights").hidden=!rows.length;
+  $("gapList").innerHTML=rows.map(([s,n])=>`<div class="gap"><span>${esc(s)}</span><span>needed in ${n} of ${top.length}</span></div>`).join("");
+}
+$("tabs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; filter=b.dataset.t;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b)); if(results.length) render(); };
+$("sort").onchange=()=>{ if(results.length) render(); };
+
+/* ================= ICS EXPORT ================= */
+$("ics").onclick=()=>{
+  const items=results.filter(o=>daysLeft(o.deadline)>=0).sort((a,b)=>b.score-a.score).slice(0,10);
+  if(!items.length){ alert("Run a match first."); return; }
+  const ev=items.map(o=>{const d=o.deadline.replace(/-/g,"");
+    return `BEGIN:VEVENT\r\nUID:${o.id}@skillhub\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,"")}\r\nDTSTART;VALUE=DATE:${d}\r\nSUMMARY:Deadline: ${o.title.replace(/[,;]/g," ")}\r\nEND:VEVENT`;}).join("\r\n");
+  const blob=new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//SkillHub//EN\r\n${ev}\r\nEND:VCALENDAR`],{type:"text/calendar"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="deadlines.ics"; a.click();
+};
+</script>
+</body>
+</html>
